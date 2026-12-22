@@ -1,0 +1,56 @@
+---
+version: 0.1
+
+# Runs the C# NUnit test. The Python version is in hyperexecute.yaml.
+globalTimeout: 60
+testSuiteTimeout: 45
+testSuiteStep: 40
+
+runson: win
+
+# GUI automation uses one interactive desktop session.
+autosplit: true
+retryOnFailure: true
+maxRetries: 1
+concurrency: 1
+
+captureScreenRecordingForScenarios: true
+
+env:
+  MYSQL_ADMIN_USER: "root"
+  MYSQL_ADMIN_PASSWORD: ""
+
+pre:
+  # Build the Windows Forms application and the test project
+  - dotnet build CustomerManagementApp/CustomerManagementApp.csproj -c Release
+  - dotnet build automation-nunit/CustomerManagementTests.csproj -c Release
+
+  # Reset MySQL root@localhost to an empty password, then start MySQL80.
+  # The test then creates the database and cm_app user.
+  - powershell -NoProfile -ExecutionPolicy Bypass -File scripts\reset-mysql-root.ps1
+
+# Lists the test methods, which all start with "Should_"
+testDiscovery:
+  type: raw
+  mode: remote
+  command: grep -rhoE 'void Should_[A-Za-z0-9_]+' automation-nunit --include=\*.cs --exclude-dir=bin --exclude-dir=obj | sed 's/void //'
+
+testRunnerCommand: dotnet test automation-nunit/CustomerManagementTests.csproj -c Release --no-build --filter Name=$test --results-directory automation-nunit/TestResults --logger "trx;LogFileName=results.trx" --logger "console;verbosity=detailed"
+
+# Desktop tests open no grid session, so use the dotnet test exit code as the status
+scenarioCommandStatusOnly: true
+
+uploadArtefacts:
+  - name: Test-Results
+    path:
+      - automation-nunit/TestResults/**
+  - name: Screenshots
+    path:
+      - automation-nunit/screenshots/**
+
+jobLabel:
+  - winforms
+  - winappdriver
+  - mysql
+  - csharp
+  - nunit

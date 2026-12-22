@@ -2,7 +2,7 @@
 
 ![Windows Desktop App Automation with WinAppDriver](CustomerManagementWinForms/docs/images/banner.png)
 
-A proof of concept that tests a Windows desktop app through its user interface. The test is written in Python with pytest and WinAppDriver. You can run it on your own Windows PC or on a Windows VM in HyperExecute.
+A proof of concept that tests a Windows desktop app through its user interface. The test is written twice, in C# with NUnit and in Python with pytest, and both use WinAppDriver. You can run it on your own Windows PC or on a Windows VM in HyperExecute.
 
 The sample app is a small .NET 8 Windows Forms customer management system backed by MySQL.
 
@@ -36,13 +36,18 @@ chmod +x hyperexecute
 3. Start the job with your username and access key:
 
 ```bash
+# C# with NUnit
+./hyperexecute --user <username> --key <access_key> --config yaml/hyperexecute-nunit.yaml
+
+# Python with pytest
 ./hyperexecute --user <username> --key <access_key> --config yaml/hyperexecute.yaml
 ```
 
 The CLI prints a link to the job, where you can see the logs, screenshots and recording.
 
 ## Guides
-- [Run the test on your own Windows PC](CustomerManagementWinForms/README.md#run-the-ui-test-locally)
+- [Run the C# NUnit test on your own Windows PC](CustomerManagementWinForms/README.md#run-the-c-nunit-test-locally)
+- [Run the Python test on your own Windows PC](CustomerManagementWinForms/README.md#run-the-python-test-locally)
 - [Run the test on HyperExecute](CustomerManagementWinForms/README.md#run-on-hyperexecute)
 - [Find UI elements with Inspect.exe](CustomerManagementWinForms/README.md#inspect-ui-elements-with-inspectexe)
 - [See all the test screenshots](CustomerManagementWinForms/README.md#test-screenshots)
@@ -53,7 +58,8 @@ The CLI prints a link to the job, where you can see the logs, screenshots and re
 |---|---|
 | Sample app | C#, .NET 8, Windows Forms |
 | Database | MySQL 8 |
-| UI test | Python 3.12, pytest, Selenium 3.141.0, WinAppDriver |
+| C# UI test | .NET 8, NUnit 4, Appium.WebDriver 4, WinAppDriver |
+| Python UI test | Python 3.12, pytest, Selenium 3.141.0, WinAppDriver |
 | Cloud run | HyperExecute on a Windows VM |
 
 ## Project structure
@@ -61,10 +67,11 @@ The CLI prints a link to the job, where you can see the logs, screenshots and re
 | Path in `CustomerManagementWinForms/` | Contents |
 |---|---|
 | `CustomerManagementApp/` | The Windows Forms app |
-| `automation/` | The pytest UI test |
+| `automation-nunit/` | The C# NUnit UI test |
+| `automation/` | The Python pytest UI test |
 | `database/` | MySQL schema and demo data |
 | `scripts/` | MySQL reset script for the HyperExecute VM only |
-| `yaml/` | HyperExecute configuration |
+| `yaml/` | HyperExecute configuration for each test |
 | `docs/images/` | Images used in the README files |
 
 ## Before you use it

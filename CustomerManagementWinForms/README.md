@@ -39,7 +39,41 @@ Or open the `.csproj` in Visual Studio 2022 and run it.
 3. Open Transactions, enter that CustomerID, choose a transaction type and amount, then create the transaction.
 4. Refresh the grids to verify the records.
 
-## Run the UI test locally
+## Two versions of the UI test
+
+| | C# | Python |
+|---|---|---|
+| Framework | NUnit | pytest |
+| Folder | `automation-nunit/` | `automation/` |
+| HyperExecute config | `yaml/hyperexecute-nunit.yaml` | `yaml/hyperexecute.yaml` |
+
+Both versions test the same app, use the same database script and follow the same steps.
+
+## Run the C# NUnit test locally
+The test in `automation-nunit/CustomerTests.cs` logs in, adds a customer, searches for it and checks that it appears in the grid.
+
+You also need:
+- [WinAppDriver](https://github.com/microsoft/WinAppDriver/releases), with Windows Developer Mode turned on
+- MySQL Server 8.x running on port 3306
+
+From this folder (`CustomerManagementWinForms`), in PowerShell:
+```powershell
+dotnet build CustomerManagementApp/CustomerManagementApp.csproj -c Release
+
+$env:MYSQL_ADMIN_USER = "root"
+$env:MYSQL_ADMIN_PASSWORD = "<your MySQL admin password>"
+dotnet test automation-nunit/CustomerManagementTests.csproj -c Release
+```
+
+The test starts WinAppDriver if it is not running, but MySQL must already be running. It uses the admin account to run the SQL script and to set the `cm_app` password. If WinAppDriver is not in its default location, set `WINAPPDRIVER_PATH` to the full path of `WinAppDriver.exe`.
+
+Do not use the mouse or keyboard while the test runs. Each run adds another demo customer to the local database.
+
+Keep `Appium.WebDriver` on version 4. WinAppDriver does not support the W3C protocol that later versions use.
+
+To add a test, start its method name with `Should_`. The HyperExecute job uses that prefix to find the tests.
+
+## Run the Python test locally
 The test in `automation/test_customer_management.py` logs in, adds a customer, searches for it and checks that it appears in the grid.
 
 You also need:
@@ -66,24 +100,24 @@ Do not use the mouse or keyboard while the test runs. Each run adds another demo
 
 ## Run on HyperExecute
 1. Download the HyperExecute CLI into this folder: [Windows](https://downloads.lambdatest.com/hyperexecute/windows/hyperexecute.exe), [macOS](https://downloads.lambdatest.com/hyperexecute/darwin/hyperexecute) or [Linux](https://downloads.lambdatest.com/hyperexecute/linux/hyperexecute). On macOS and Linux, run `chmod +x hyperexecute`.
-2. From this folder, start the job with your LambdaTest username and access key:
+2. From this folder, start the job with your LambdaTest username and access key. These commands run the C# NUnit test. For the Python test, use `yaml/hyperexecute.yaml` instead.
 
 ```bash
 # macOS / Linux
-./hyperexecute --user <username> --key <access_key> --config yaml/hyperexecute.yaml
+./hyperexecute --user <username> --key <access_key> --config yaml/hyperexecute-nunit.yaml
 ```
 ```powershell
 # Windows
-.\hyperexecute.exe --user <username> --key <access_key> --config yaml/hyperexecute.yaml
+.\hyperexecute.exe --user <username> --key <access_key> --config yaml/hyperexecute-nunit.yaml
 ```
 
-The job installs the Python packages, builds the app, prepares MySQL and runs the test on a Windows VM. The pytest log is uploaded as the `Pytest-Logs` artefact and the screenshots as `Screenshots`. A screen recording of the test is available on the HyperExecute job page. Do not commit your access key.
+The job builds the app, prepares MySQL and runs the test on a Windows VM. The screenshots are uploaded as the `Screenshots` artefact. The test results are uploaded as `Test-Results` for NUnit, and the log as `Pytest-Logs` for Python. A screen recording of the test is available on the HyperExecute job page. Do not commit your access key.
 
 > **Warning: do not run `scripts/reset-mysql-root.ps1` on your own machine.**
-> It stops MySQL and sets the `root@localhost` password to empty. It is only for the temporary HyperExecute VM, where `yaml/hyperexecute.yaml` runs it automatically. It is not needed for a local run.
+> It stops MySQL and sets the `root@localhost` password to empty. It is only for the temporary HyperExecute VM, where both HyperExecute jobs run it automatically. It is not needed for a local run.
 
 ## Test screenshots
-Taken by the test during a passing HyperExecute run on a Windows VM.
+Taken by the Python test during a passing HyperExecute run on a Windows VM. The NUnit test saves the same four.
 
 **1. Log in**
 
@@ -101,7 +135,7 @@ Taken by the test during a passing HyperExecute run on a Windows VM.
 
 ![Search results showing only Maya Fernandes](docs/images/04-search-result.png)
 
-Each run saves its own screenshots to `automation/screenshots/`, which Git ignores.
+Each run saves its own screenshots to `automation/screenshots/` or `automation-nunit/screenshots/`, which Git ignores.
 
 ## Inspect UI elements with Inspect.exe
 WinAppDriver finds controls through their Windows UI Automation properties, such as `AutomationId` and `Name`. `Inspect.exe` shows these properties for any control on screen, so you can choose a locator before writing test code.
@@ -144,12 +178,17 @@ For the **Add Customer** button, look for these values:
 
 Use `AutomationId` when there is one. In this app it comes from the control's `Name` in the C# code, so it stays the same when the visible text changes. Check that the value is unique in the window.
 
-The test finds its controls this way:
+The C# test finds its controls by `AutomationId`:
+```csharp
+session.FindElementByAccessibilityId("btnAddCustomer")
+```
+
+The Python test uses the XPath locator:
 ```python
 driver.find_element(By.XPATH, "//*[@AutomationId='btnAddCustomer']")
 ```
 
-In `automation/test_customer_management.py`, the `find_control` helper does this and waits until the control is ready. If it cannot find a control, it prints the current UI tree to help you compare.
+Both tests have a helper that waits until the control is ready: `Find` in `CustomerTests.cs` and `find_control` in `test_customer_management.py`. If the Python helper cannot find a control, it prints the current UI tree to help you compare.
 
 Microsoft now describes Inspect as a legacy tool and recommends [Accessibility Insights for Windows](https://accessibilityinsights.io/docs/windows/overview/), whose Live Inspect feature shows the same kind of information. See also the [Inspect documentation](https://learn.microsoft.com/en-us/windows/win32/winauto/inspect-objects).
 
@@ -158,7 +197,7 @@ Microsoft now describes Inspect as a legacy tool and recommends [Accessibility I
 - **Customers:** `tabMain`, `txtCustomerName`, `txtEmail`, `txtPhone`, `btnAddCustomer`, `txtSearchCustomer`, `btnSearchCustomer`, `gridCustomers`
 - **Transactions:** `numTransactionCustomerId`, `cmbTransactionType`, `numAmount`, `btnCreateTransaction`, `gridTransactions`
 
-The test uses the Login and Customers values, except `tabMain`. Check the others with Inspect before using them.
+The tests use the Login and Customers values, except `tabMain`. Check the others with Inspect before using them.
 
 ## MySQL connection
 Update the connection string in `CustomerManagementApp/Db.cs` if MySQL is not on localhost. Keep credentials local and do not commit real passwords.
