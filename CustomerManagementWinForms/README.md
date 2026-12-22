@@ -128,6 +128,12 @@ The usual location is `C:\Program Files (x86)\Windows Kits\10\bin\<version>\x64\
 4. Hover over a control, such as the **Add Customer** button. A rectangle marks the selected control.
 5. Read its properties in the data view. The tree view shows its parent and child controls.
 
+This example from Microsoft shows Inspect with the **Edit** menu in Notepad selected. The tree view is on the left and the data view is on the right. Your version may look slightly different.
+
+![Inspect window with the title bar, menu bar, toolbar, tree view and data view labelled](docs/images/inspect-microsoft.png)
+
+*Image: "[Inspect](https://learn.microsoft.com/en-us/windows/win32/winauto/inspect-objects)" by Microsoft, from the [Win32 documentation](https://github.com/MicrosoftDocs/win32), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Unmodified.*
+
 ### Turn the properties into a locator
 For the **Add Customer** button, look for these values:
 
