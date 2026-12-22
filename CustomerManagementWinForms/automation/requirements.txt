@@ -1,0 +1,3 @@
+pytest
+selenium==3.141.0
+urllib3<2

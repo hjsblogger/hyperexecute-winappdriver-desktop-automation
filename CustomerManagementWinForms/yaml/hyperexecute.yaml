@@ -1,0 +1,73 @@
+
+---
+version: 0.1
+
+# Bounded execution time
+globalTimeout: 60
+testSuiteTimeout: 45
+testSuiteStep: 40
+
+runson: win
+
+# GUI automation uses one interactive desktop session.
+autosplit: true
+retryOnFailure: true
+maxRetries: 1
+concurrency: 1
+
+runtime:
+  language: python
+  version: "3.12"
+
+captureScreenRecordingForScenarios: true
+
+# Python dependency caching
+env:
+  PIP_CACHE_DIR: .pip-cache
+  MYSQL_ADMIN_USER: "root"
+  MYSQL_ADMIN_PASSWORD: ""
+
+cacheKey: '{{ checksum "automation/requirements.txt" }}'
+cacheDirectories:
+  - .pip-cache
+
+pre:
+  # Install Python dependencies
+  - python -m pip install -r ./automation/requirements.txt --cache-dir CacheDir
+
+  # Build the .NET Windows Forms application
+  - dotnet restore CustomerManagementApp/CustomerManagementApp.csproj
+  - dotnet build CustomerManagementApp/CustomerManagementApp.csproj -c Release
+
+  - powershell -NoProfile -Command "Get-ChildItem 'CustomerManagementApp\bin\Release\net8.0-windows' -ErrorAction SilentlyContinue"
+
+  # Reset MySQL root@localhost to an empty password, then start MySQL80.
+  # The test (initialise_mysql_database) then creates the database and cm_app user.
+  - powershell -NoProfile -ExecutionPolicy Bypass -File scripts\reset-mysql-root.ps1
+
+testDiscovery:
+  type: raw
+  mode: remote
+  command: grep -lr 'def test_' automation --include=\*.py --exclude-dir=venv
+  
+# Execute pytest from the automation directory
+testRunnerCommand: pytest -v -s --tb=short --log-file=automation/pytest.log --log-file-level=DEBUG $test
+
+# Desktop tests open no grid session, so use the pytest exit code as the status
+scenarioCommandStatusOnly: true
+
+# Publish test results
+report: true
+
+# Collect debugging artefacts
+uploadArtefacts:
+  - name: Pytest-Logs
+    path:
+      - automation/pytest.log
+
+jobLabel:
+  - winforms
+  - winappdriver
+  - mysql
+  - python
+  - pytest

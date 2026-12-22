@@ -1,0 +1,32 @@
+# Files not uploaded to HyperExecute (keep in sync with .gitignore)
+
+# HyperExecute CLI binary and generated files
+/hyperexecute
+/hyperexecute.exe
+/hyperexecuteupdate
+/.hyperexecute/
+/.updatedhyperexecute.yaml
+/hyperexecute-cli.log
+/logs/
+
+# .NET build output (rebuilt on the VM)
+bin/
+obj/
+.vs/
+*.user
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.pip-cache/
+CacheDir/
+
+# Test output
+*.log
+automation/winappdriver_ui_tree.xml
+
+# OS files
+.DS_Store
