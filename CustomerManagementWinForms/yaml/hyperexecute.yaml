@@ -64,6 +64,9 @@ uploadArtefacts:
   - name: Pytest-Logs
     path:
       - automation/pytest.log
+  - name: Screenshots
+    path:
+      - automation/screenshots/**
 
 jobLabel:
   - winforms

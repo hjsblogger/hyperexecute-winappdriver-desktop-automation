@@ -21,7 +21,7 @@ public sealed class MainForm : Form
         var tabs=new TabControl{Name="tabMain",Dock=DockStyle.Fill};
         var ct=new TabPage("Customers"){Name="tabCustomers"};
         var tt=new TabPage("Transactions"){Name="tabTransactions"};
-        var cp=new Panel{Dock=DockStyle.Top,Height=105};
+        var cp=new Panel{Dock=DockStyle.Top,Height=125};
         Field(cp,"Name",name,12,8); Field(cp,"Email",email,245,8); Field(cp,"Phone",phone,490,8);
         cp.Controls.Add(Button("Add Customer","btnAddCustomer",12,65,AddCustomer));
         cp.Controls.Add(Button("Refresh","btnRefreshCustomers",145,65,()=>LoadCustomers()));

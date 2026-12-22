@@ -1,4 +1,4 @@
-# Customer Management System. WinAppDriver POC
+# Customer Management System: WinAppDriver POC
 
 A small C#/.NET 8 Windows Forms desktop application backed by MySQL.
 
@@ -77,17 +77,82 @@ Do not use the mouse or keyboard while the test runs. Each run adds another demo
 .\hyperexecute.exe --user <username> --key <access_key> --config yaml/hyperexecute.yaml
 ```
 
-The job installs the Python packages, builds the app, prepares MySQL and runs the test on a Windows VM. The pytest log is uploaded as the `Pytest-Logs` artefact. Do not commit your access key.
+The job installs the Python packages, builds the app, prepares MySQL and runs the test on a Windows VM. The pytest log is uploaded as the `Pytest-Logs` artefact and the screenshots as `Screenshots`. A screen recording of the test is available on the HyperExecute job page. Do not commit your access key.
 
 > **Warning: do not run `scripts/reset-mysql-root.ps1` on your own machine.**
 > It stops MySQL and sets the `root@localhost` password to empty. It is only for the temporary HyperExecute VM, where `yaml/hyperexecute.yaml` runs it automatically. It is not needed for a local run.
 
-## Automation locator candidates
-Login: `txtUsername`, `txtPassword`, `btnLogin`
-Customers: `tabMain`, `txtCustomerName`, `txtEmail`, `txtPhone`, `btnAddCustomer`, `txtSearchCustomer`, `btnSearchCustomer`, `gridCustomers`
-Transactions: `numTransactionCustomerId`, `cmbTransactionType`, `numAmount`, `btnCreateTransaction`, `gridTransactions`
+## Test screenshots
+Taken by the test during a passing HyperExecute run on a Windows VM.
 
-Inspect the running app with Accessibility Insights or Inspect.exe and confirm the actual UI Automation properties before writing locators. WinAppDriver may expose WinForms control identifiers differently depending on runtime/framework.
+**1. Log in**
+
+![Login window with the demo username and password entered](docs/images/01-login.png)
+
+**2. Main window opens**
+
+![Customers tab showing the two demo customers](docs/images/02-main-window.png)
+
+**3. Add a customer**
+
+![Customer grid with Maya Fernandes added](docs/images/03-customer-added.png)
+
+**4. Search for the customer**
+
+![Search results showing only Maya Fernandes](docs/images/04-search-result.png)
+
+Each run saves its own screenshots to `automation/screenshots/`, which Git ignores.
+
+## Inspect UI elements with Inspect.exe
+WinAppDriver finds controls through their Windows UI Automation properties, such as `AutomationId` and `Name`. `Inspect.exe` shows these properties for any control on screen, so you can choose a locator before writing test code.
+
+You only need it to write or fix locators, not to run the test.
+
+### Install the Windows SDK
+`Inspect.exe` comes with the Windows SDK and has no separate download.
+
+1. Download the installer from the [Windows SDK downloads page](https://learn.microsoft.com/en-us/windows/apps/windows-sdk/downloads).
+2. Run it and keep the default features selected.
+3. Find `inspect.exe` in PowerShell:
+
+```powershell
+Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\inspect.exe"
+```
+
+The usual location is `C:\Program Files (x86)\Windows Kits\10\bin\<version>\x64\inspect.exe`. On an ARM PC, look in `arm64` instead of `x64`.
+
+### Inspect a control
+1. Start the app (see [Build and run](#build-and-run)) and log in.
+2. Open `inspect.exe`. It does not normally need administrator rights, but if the app runs as administrator, run Inspect as administrator too.
+3. In the **Options** menu, select **UI Automation Mode**, **Watch Cursor** and **Show Highlight Rectangle**.
+4. Hover over a control, such as the **Add Customer** button. A rectangle marks the selected control.
+5. Read its properties in the data view. The tree view shows its parent and child controls.
+
+### Turn the properties into a locator
+For the **Add Customer** button, look for these values:
+
+| Property in Inspect | Value | Locator |
+|---|---|---|
+| `AutomationId` | `btnAddCustomer` | `//*[@AutomationId='btnAddCustomer']` |
+| `Name` | `Add Customer` | `//*[@Name='Add Customer']` |
+
+Use `AutomationId` when there is one. In this app it comes from the control's `Name` in the C# code, so it stays the same when the visible text changes. Check that the value is unique in the window.
+
+The test finds its controls this way:
+```python
+driver.find_element(By.XPATH, "//*[@AutomationId='btnAddCustomer']")
+```
+
+In `automation/test_customer_management.py`, the `find_control` helper does this and waits until the control is ready. If it cannot find a control, it prints the current UI tree to help you compare.
+
+Microsoft now describes Inspect as a legacy tool and recommends [Accessibility Insights for Windows](https://accessibilityinsights.io/docs/windows/overview/), whose Live Inspect feature shows the same kind of information. See also the [Inspect documentation](https://learn.microsoft.com/en-us/windows/win32/winauto/inspect-objects).
+
+### AutomationId values in this app
+- **Login:** `txtUsername`, `txtPassword`, `btnLogin`
+- **Customers:** `tabMain`, `txtCustomerName`, `txtEmail`, `txtPhone`, `btnAddCustomer`, `txtSearchCustomer`, `btnSearchCustomer`, `gridCustomers`
+- **Transactions:** `numTransactionCustomerId`, `cmbTransactionType`, `numAmount`, `btnCreateTransaction`, `gridTransactions`
+
+The test uses the Login and Customers values, except `tabMain`. Check the others with Inspect before using them.
 
 ## MySQL connection
 Update the connection string in `CustomerManagementApp/Db.cs` if MySQL is not on localhost. Keep credentials local and do not commit real passwords.

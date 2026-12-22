@@ -11,6 +11,9 @@ The sample is a .NET 8 Windows Forms customer management app backed by MySQL.
 | `database/` | MySQL schema and demo data |
 | `scripts/` | MySQL reset script for the HyperExecute VM only |
 | `yaml/` | HyperExecute configuration |
+| `docs/images/` | Screenshots from a passing run |
+
+![Search results in the sample app during a HyperExecute run](CustomerManagementWinForms/docs/images/04-search-result.png)
 
 Setup and run instructions are in [CustomerManagementWinForms/README.md](CustomerManagementWinForms/README.md).
 

@@ -51,6 +51,9 @@ SQL_SCRIPT_PATH = (
     / "01_create_database.sql"
 )
 
+# Screenshots taken during the test, uploaded as a HyperExecute artefact.
+SCREENSHOT_DIR = PROJECT_ROOT / "automation" / "screenshots"
+
 DEFAULT_WINAPPDRIVER_PATH = (
     r"C:\Program Files (x86)\Windows Application Driver"
     r"\WinAppDriver.exe"
@@ -718,6 +721,29 @@ def switch_to_main_window(driver):
 
 
 # --------------------------------------------------
+# HELPER: SAVE SCREENSHOT
+# --------------------------------------------------
+
+def save_screenshot(driver, name):
+
+    # A failed screenshot must not fail the test.
+    try:
+
+        SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
+
+        path = SCREENSHOT_DIR / f"{name}.png"
+
+        if driver.get_screenshot_as_file(str(path)):
+            print("[Screenshot] Saved:", path)
+        else:
+            print("[Screenshot] Could not save:", path)
+
+    except Exception as error:
+
+        print(f"[Screenshot] Failed for {name}:", error)
+
+
+# --------------------------------------------------
 # TEST: LOGIN, ADD AND SEARCH CUSTOMER
 # --------------------------------------------------
 
@@ -764,6 +790,8 @@ def test_login_add_and_search_customer(driver):
 
     print("\nLogin credentials entered")
 
+    save_screenshot(driver, "01-login")
+
     login_button.click()
 
     print("Login button clicked")
@@ -788,6 +816,8 @@ def test_login_add_and_search_customer(driver):
     print(
         "Successfully switched to main application."
     )
+
+    save_screenshot(driver, "02-main-window")
 
     wait = WebDriverWait(driver, 20)
 
@@ -850,6 +880,8 @@ def test_login_add_and_search_customer(driver):
     print("Add Customer button clicked")
 
     time.sleep(2)
+
+    save_screenshot(driver, "03-customer-added")
 
     # --------------------------------------------------
     # STEP 4: SEARCH CUSTOMER
@@ -932,6 +964,8 @@ def test_login_add_and_search_customer(driver):
         ):
 
             grid_text += " " + customer_name
+
+    save_screenshot(driver, "04-search-result")
 
     assert customer_name in grid_text, (
         f"Customer '{customer_name}' "

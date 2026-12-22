@@ -27,6 +27,7 @@ CacheDir/
 # Test output
 *.log
 automation/winappdriver_ui_tree.xml
+automation/screenshots/
 
 # OS files
 .DS_Store
