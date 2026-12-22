@@ -44,13 +44,13 @@ Or open the `.csproj` in Visual Studio 2022 and run it.
 | | C# | Python |
 |---|---|---|
 | Framework | NUnit | pytest |
-| Folder | `automation-nunit/` | `automation/` |
+| Folder | `automation-c-sharp-nunit/` | `automation-python/` |
 | HyperExecute config | `yaml/hyperexecute-nunit.yaml` | `yaml/hyperexecute.yaml` |
 
 Both versions test the same app, use the same database script and follow the same steps.
 
 ## Run the C# NUnit test locally
-The test in `automation-nunit/CustomerTests.cs` logs in, adds a customer, searches for it and checks that it appears in the grid.
+The test in `automation-c-sharp-nunit/CustomerTests.cs` logs in, adds a customer, searches for it and checks that it appears in the grid.
 
 You also need:
 - [WinAppDriver](https://github.com/microsoft/WinAppDriver/releases), with Windows Developer Mode turned on
@@ -62,7 +62,7 @@ dotnet build CustomerManagementApp/CustomerManagementApp.csproj -c Release
 
 $env:MYSQL_ADMIN_USER = "root"
 $env:MYSQL_ADMIN_PASSWORD = "<your MySQL admin password>"
-dotnet test automation-nunit/CustomerManagementTests.csproj -c Release
+dotnet test automation-c-sharp-nunit/CustomerManagementTests.csproj -c Release
 ```
 
 The test starts WinAppDriver if it is not running, but MySQL must already be running. It uses the admin account to run the SQL script and to set the `cm_app` password. If WinAppDriver is not in its default location, set `WINAPPDRIVER_PATH` to the full path of `WinAppDriver.exe`.
@@ -74,7 +74,7 @@ Keep `Appium.WebDriver` on version 4. WinAppDriver does not support the W3C prot
 To add a test, start its method name with `Should_`. The HyperExecute job uses that prefix to find the tests.
 
 ## Run the Python test locally
-The test in `automation/test_customer_management.py` logs in, adds a customer, searches for it and checks that it appears in the grid.
+The test in `automation-python/test_customer_management.py` logs in, adds a customer, searches for it and checks that it appears in the grid.
 
 You also need:
 - Python 3.12
@@ -85,13 +85,13 @@ From this folder (`CustomerManagementWinForms`), in PowerShell:
 ```powershell
 dotnet build CustomerManagementApp/CustomerManagementApp.csproj -c Release
 
-python -m venv automation/venv
-automation/venv/Scripts/Activate.ps1
-python -m pip install -r automation/requirements.txt
+python -m venv automation-python/venv
+automation-python/venv/Scripts/Activate.ps1
+python -m pip install -r automation-python/requirements.txt
 
 $env:MYSQL_ADMIN_USER = "root"
 $env:MYSQL_ADMIN_PASSWORD = "<your MySQL admin password>"
-pytest -v -s automation/test_customer_management.py
+pytest -v -s automation-python/test_customer_management.py
 ```
 
 The test starts MySQL and WinAppDriver if they are not running. It uses the admin account to run the SQL script and to set the `cm_app` password. If WinAppDriver is not in its default location, set `WINAPPDRIVER_PATH` to the full path of `WinAppDriver.exe`.
@@ -135,7 +135,7 @@ Taken by the Python test during a passing HyperExecute run on a Windows VM. The 
 
 ![Search results showing only Maya Fernandes](docs/images/04-search-result.png)
 
-Each run saves its own screenshots to `automation/screenshots/` or `automation-nunit/screenshots/`, which Git ignores.
+Each run saves its own screenshots to `automation-python/screenshots/` or `automation-c-sharp-nunit/screenshots/`, which Git ignores.
 
 ## Inspect UI elements with Inspect.exe
 WinAppDriver finds controls through their Windows UI Automation properties, such as `AutomationId` and `Name`. `Inspect.exe` shows these properties for any control on screen, so you can choose a locator before writing test code.

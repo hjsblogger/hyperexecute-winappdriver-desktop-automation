@@ -52,7 +52,7 @@ SQL_SCRIPT_PATH = (
 )
 
 # Screenshots taken during the test, uploaded as a HyperExecute artefact.
-SCREENSHOT_DIR = PROJECT_ROOT / "automation" / "screenshots"
+SCREENSHOT_DIR = PROJECT_ROOT / "automation-python" / "screenshots"
 
 DEFAULT_WINAPPDRIVER_PATH = (
     r"C:\Program Files (x86)\Windows Application Driver"

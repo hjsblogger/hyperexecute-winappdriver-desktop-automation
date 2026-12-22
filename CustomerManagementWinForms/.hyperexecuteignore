@@ -26,10 +26,10 @@ CacheDir/
 
 # Test output
 *.log
-automation/winappdriver_ui_tree.xml
-automation/screenshots/
-automation-nunit/screenshots/
-automation-nunit/TestResults/
+automation-python/winappdriver_ui_tree.xml
+automation-python/screenshots/
+automation-c-sharp-nunit/screenshots/
+automation-c-sharp-nunit/TestResults/
 
 # OS files
 .DS_Store

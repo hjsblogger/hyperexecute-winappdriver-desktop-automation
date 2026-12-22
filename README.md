@@ -67,8 +67,8 @@ The CLI prints a link to the job, where you can see the logs, screenshots and re
 | Path in `CustomerManagementWinForms/` | Contents |
 |---|---|
 | `CustomerManagementApp/` | The Windows Forms app |
-| `automation-nunit/` | The C# NUnit UI test |
-| `automation/` | The Python pytest UI test |
+| `automation-c-sharp-nunit/` | The C# NUnit UI test |
+| `automation-python/` | The Python pytest UI test |
 | `database/` | MySQL schema and demo data |
 | `scripts/` | MySQL reset script for the HyperExecute VM only |
 | `yaml/` | HyperExecute configuration for each test |

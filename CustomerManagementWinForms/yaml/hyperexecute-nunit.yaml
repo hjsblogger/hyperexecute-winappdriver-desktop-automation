@@ -23,7 +23,7 @@ env:
 pre:
   # Build the Windows Forms application and the test project
   - dotnet build CustomerManagementApp/CustomerManagementApp.csproj -c Release
-  - dotnet build automation-nunit/CustomerManagementTests.csproj -c Release
+  - dotnet build automation-c-sharp-nunit/CustomerManagementTests.csproj -c Release
 
   # Reset MySQL root@localhost to an empty password, then start MySQL80.
   # The test then creates the database and cm_app user.
@@ -33,9 +33,9 @@ pre:
 testDiscovery:
   type: raw
   mode: remote
-  command: grep -rhoE 'void Should_[A-Za-z0-9_]+' automation-nunit --include=\*.cs --exclude-dir=bin --exclude-dir=obj | sed 's/void //'
+  command: grep -rhoE 'void Should_[A-Za-z0-9_]+' automation-c-sharp-nunit --include=\*.cs --exclude-dir=bin --exclude-dir=obj | sed 's/void //'
 
-testRunnerCommand: dotnet test automation-nunit/CustomerManagementTests.csproj -c Release --no-build --filter Name=$test --results-directory automation-nunit/TestResults --logger "trx;LogFileName=results.trx" --logger "console;verbosity=detailed"
+testRunnerCommand: dotnet test automation-c-sharp-nunit/CustomerManagementTests.csproj -c Release --no-build --filter Name=$test --results-directory automation-c-sharp-nunit/TestResults --logger "trx;LogFileName=results.trx" --logger "console;verbosity=detailed"
 
 # Desktop tests open no grid session, so use the dotnet test exit code as the status
 scenarioCommandStatusOnly: true
@@ -43,10 +43,10 @@ scenarioCommandStatusOnly: true
 uploadArtefacts:
   - name: Test-Results
     path:
-      - automation-nunit/TestResults/**
+      - automation-c-sharp-nunit/TestResults/**
   - name: Screenshots
     path:
-      - automation-nunit/screenshots/**
+      - automation-c-sharp-nunit/screenshots/**
 
 jobLabel:
   - winforms

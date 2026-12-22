@@ -10,7 +10,7 @@ public static class ProjectPaths
 
     public static string DatabaseScript => Path.Combine(Root, "database", "01_create_database.sql");
 
-    public static string Screenshots => Path.Combine(Root, "automation-nunit", "screenshots");
+    public static string Screenshots => Path.Combine(Root, "automation-c-sharp-nunit", "screenshots");
 
     private static string FindRoot()
     {

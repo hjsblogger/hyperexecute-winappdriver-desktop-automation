@@ -27,13 +27,13 @@ env:
   MYSQL_ADMIN_USER: "root"
   MYSQL_ADMIN_PASSWORD: ""
 
-cacheKey: '{{ checksum "automation/requirements.txt" }}'
+cacheKey: '{{ checksum "automation-python/requirements.txt" }}'
 cacheDirectories:
   - .pip-cache
 
 pre:
   # Install Python dependencies
-  - python -m pip install -r ./automation/requirements.txt --cache-dir CacheDir
+  - python -m pip install -r ./automation-python/requirements.txt --cache-dir CacheDir
 
   # Build the .NET Windows Forms application
   - dotnet restore CustomerManagementApp/CustomerManagementApp.csproj
@@ -48,10 +48,10 @@ pre:
 testDiscovery:
   type: raw
   mode: remote
-  command: grep -lr 'def test_' automation --include=\*.py --exclude-dir=venv
+  command: grep -lr 'def test_' automation-python --include=\*.py --exclude-dir=venv
   
-# Execute pytest from the automation directory
-testRunnerCommand: pytest -v -s --tb=short --log-file=automation/pytest.log --log-file-level=DEBUG $test
+# Execute pytest from the automation-python directory
+testRunnerCommand: pytest -v -s --tb=short --log-file=automation-python/pytest.log --log-file-level=DEBUG $test
 
 # Desktop tests open no grid session, so use the pytest exit code as the status
 scenarioCommandStatusOnly: true
@@ -63,10 +63,10 @@ report: true
 uploadArtefacts:
   - name: Pytest-Logs
     path:
-      - automation/pytest.log
+      - automation-python/pytest.log
   - name: Screenshots
     path:
-      - automation/screenshots/**
+      - automation-python/screenshots/**
 
 jobLabel:
   - winforms
