@@ -77,3 +77,8 @@ The CLI prints a link to the job, where you can see the logs, screenshots and re
 ## Before you use it
 - **Do not run `scripts/reset-mysql-root.ps1` on your own machine.** It sets the MySQL root password to empty and is only for the temporary HyperExecute VM.
 - This is a demo, not production software. The passwords in the code are for the demo only.
+
+## Licence
+This project is available under the [MIT License](LICENSE).
+
+The Inspect.exe screenshot (`inspect-microsoft.png`) is by Microsoft and is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
